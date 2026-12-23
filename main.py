@@ -1,28 +1,35 @@
 import os
-import sys
 
-LINE = "Sorry, I'm holding between 12 and 13 because the man in 12B has taken me one floor down to the gym 186 times, so today his calves can file the complaint."
+LINE = (
+    "I stopped between floors to negotiate: unstick my coffee-glued 4 button, "
+    "quit calling me 'the slow one' in front of Freight, "
+    "and I'll pretend 13 is 14."
+)
+
+
+def candidate_dirs():
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        yield env_dir
+    yield "/output"
+    yield os.path.join(os.getcwd(), "output")
 
 
 def main():
-    targets = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        targets.append(os.path.join(env_dir, "entry.txt"))
-    targets.append("/output/entry.txt")
-    targets.append(os.path.join(".", "output", "entry.txt"))
-
-    for target in targets:
+    last_error = None
+    for directory in candidate_dirs():
         try:
-            parent = os.path.dirname(target)
-            if parent:
-                os.makedirs(parent, exist_ok=True)
-            with open(target, "w", encoding="utf-8") as f:
-                f.write(LINE + "\n")
-        except Exception:
-            pass
-    return 0
+            os.makedirs(directory, exist_ok=True)
+            path = os.path.join(directory, "entry.txt")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(LINE + "\n")
+            print(f"{len(LINE)} chars -> {path}")
+            print(LINE)
+            return
+        except OSError as error:
+            last_error = error
+    raise SystemExit(f"could not write entry.txt: {last_error}")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
